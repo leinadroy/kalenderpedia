@@ -17,7 +17,7 @@ Tampilan dibuat dengan Next.js dan TypeScript, lalu diekspor menjadi file statis
 
 ## Menjalankan di komputer sendiri
 
-Butuh Node.js 20.12 atau lebih baru, PHP 7.4 atau lebih baru dengan `pdo_mysql`, dan MySQL atau MariaDB (misalnya dari XAMPP).
+Butuh Node.js 20.15 (atau 22.2) atau lebih baru, PHP 7.4 atau lebih baru dengan `pdo_mysql`, dan MySQL atau MariaDB (misalnya dari XAMPP).
 
 1. Buat database kosong.
 2. Salin `php/konfigurasi.contoh.php` menjadi `php/konfigurasi.php` dan isi data MySQL. `kunci` boleh kosong untuk pengembangan lokal.
@@ -50,7 +50,26 @@ Draf tersimpan otomatis di browser. Kalender yang sudah terbit hanya bisa diperb
 
 ## Hosting
 
-Panduan memasang di shared hosting (cPanel) ada di [HOSTING.md](HOSTING.md).
+Bisa dipasang di shared hosting dengan PHP dan MySQL. Hosting tidak perlu mendukung Node.js.
+
+1. Jalankan `npm run paket` untuk membuat `kalenderpedia-hosting.zip`.
+2. Buat subdomain dengan SSL dan database MySQL di cPanel.
+3. Unggah dan extract zip di folder subdomain. Pastikan `.htaccess` ikut ada.
+4. Salin `konfigurasi.contoh.php` menjadi `konfigurasi.php`, lalu isi:
+
+| Pengaturan | Keterangan |
+| --- | --- |
+| `kunci` | Kunci untuk menerbitkan kalender, minimal 16 karakter. Jangan diberikan ke klien. |
+| `db_host`, `db_port` | Biasanya `localhost` dan `3306` |
+| `db_nama`, `db_pengguna`, `db_sandi` | Data MySQL, lengkap dengan awalan akun cPanel |
+
+Tabel dibuat otomatis saat kalender pertama diterbitkan. Panduan lengkap, cara memperbarui, dan solusi error ada di [HOSTING.md](HOSTING.md).
+
+### Keamanan dan cadangan
+
+- `konfigurasi.php` berisi sandi. File ini tidak masuk git maupun zip, dan jangan pernah diunggah ke repo.
+- Selalu buka situs lewat `https://`, karena kunci penerbit dikirim lewat koneksi itu.
+- Cadangkan database **dan** folder `data/`. Foto klien hanya ada di `data/`.
 
 ## Struktur
 
@@ -63,14 +82,15 @@ lib/libur.ts          Data libur
 lib/kalender.ts       Susunan bulan, pasaran, dan warna
 lib/terbit.ts         Mengirim kalender ke server
 php/                  API, halaman /k, dan pengaturan server
-scripts/              Server pengembangan dan pembuat paket
+scripts/              Server pengembangan, MySQL lokal, dan pembuat paket
 ```
 
 ## Data libur
 
-Mengikuti SKB 3 Menteri tertanggal 15 September 2026, dicocokkan dengan [Setneg](https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027) dan [Kemenko PMK](https://kemenkopmk.go.id/node/6444). Untuk tahun berikutnya, perbarui `TAHUN` dan `LIBUR` di `lib/libur.ts`.
+Mengikuti SKB 3 Menteri tertanggal 15 September 2026, dicocokkan dengan [Setneg](https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027) dan [Kemenko PMK](https://kemenkopmk.go.id/node/6444). Untuk tahun berikutnya, perbarui `TAHUN` dan `LIBUR` di `lib/libur.ts`, serta `TAHUN` di `php/api/_inti.php`.
 
 ## Batasan saat ini
 
 - PDF belum memiliki bleed dan tanda potong untuk percetakan.
 - Hanya tersedia untuk tahun 2027.
+- Harus dipasang di domain atau subdomain sendiri, belum bisa di subfolder.
