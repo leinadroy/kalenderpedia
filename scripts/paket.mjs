@@ -14,6 +14,11 @@ const daftar = (dir) =>
 const terlarang = (n) => n.startsWith("data/") || n === "konfigurasi.php";
 const berkas = [...daftar("out"), ...daftar("php")].filter(([n]) => !terlarang(n));
 
+// Tanggal asli dipakai supaya browser tahu halaman sudah berubah setelah pembaruan
+const t = new Date();
+const jam = (t.getHours() << 11) | (t.getMinutes() << 5) | (t.getSeconds() >> 1);
+const tanggal = ((t.getFullYear() - 1980) << 9) | ((t.getMonth() + 1) << 5) | t.getDate();
+
 const isi = [], pusat = [];
 let posisi = 0;
 for (const [nama, asal] of berkas) {
@@ -22,7 +27,8 @@ for (const [nama, asal] of berkas) {
   umum.writeUInt16LE(20, 0);
   umum.writeUInt16LE(0x0800, 2);
   umum.writeUInt16LE(8, 4);
-  umum.writeUInt16LE(0x5c21, 8); // 1 Januari 2026
+  umum.writeUInt16LE(jam, 6);
+  umum.writeUInt16LE(tanggal, 8);
   umum.writeUInt32LE(crc32(mentah), 10);
   umum.writeUInt32LE(padat.length, 14);
   umum.writeUInt32LE(mentah.length, 18);

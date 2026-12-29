@@ -4,6 +4,34 @@ export const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "J
 export const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
 const PASARAN = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
 
+/** Lebar x tinggi dalam mm, posisi tegak */
+const KERTAS = { A5: [148, 210], A4: [210, 297], A3: [297, 420], "32x48": [320, 480] } as const;
+export type Ukuran = keyof typeof KERTAS;
+export type Bentuk = "dinding" | "mendatar" | "meja";
+export const BENTUK: Record<Bentuk, { nama: string; ukuran: Ukuran[] }> = {
+  dinding: { nama: "Gantung tegak", ukuran: ["A3", "A4", "32x48"] },
+  mendatar: { nama: "Gantung mendatar", ukuran: ["A3", "A4"] },
+  meja: { nama: "Kalender meja", ukuran: ["A5", "A4"] },
+};
+const RUANG_JILID = 12;
+
+export function ukuranKertas(k: Kalender): [number, number] {
+  const [a, b] = KERTAS[k.ukuran];
+  return k.bentuk === "dinding" ? [a, b] : [b, a];
+}
+export const namaUkuran = (bentuk: Bentuk, u: Ukuran) => {
+  const [a, b] = KERTAS[u].map((n) => String(n / 10).replace(".", ","));
+  const cm = bentuk === "dinding" ? `${a} × ${b} cm` : `${b} × ${a} cm`;
+  return u === "32x48" ? cm : `${u} (${cm})`;
+};
+/** Lengkapi data lama dan pastikan ukuran cocok dengan bentuknya */
+export function lengkapi(k: Partial<Kalender>): Kalender {
+  const n = { ...KOSONG, ...k };
+  if (n.bentuk === "meja" && n.ukuran === "A3") n.bentuk = "mendatar";
+  if (!BENTUK[n.bentuk].ukuran.includes(n.ukuran)) n.ukuran = BENTUK[n.bentuk].ukuran[0];
+  return n;
+}
+
 export type Foto = { src: string; x: number; y: number };
 export type TanggalPenting = { tanggal: string; nama: string };
 export type Kalender = {
@@ -21,8 +49,10 @@ export type Kalender = {
   /** Indeks 0 = sampul, 1-12 = Januari-Desember */
   foto: (Foto | null)[];
   penting: TanggalPenting[];
-  ukuran: "A4" | "A3";
-  bentuk: "dinding" | "meja";
+  ukuran: Ukuran;
+  bentuk: Bentuk;
+  /** Sisakan ruang kosong di tepi atas untuk spiral atau klem */
+  jilid: boolean;
   pasaran: boolean;
   cuti: boolean;
 };
@@ -30,7 +60,7 @@ export type Kalender = {
 export const KOSONG: Kalender = {
   tahun: TAHUN, perusahaan: "", slogan: "", alamat: "", telepon: "", web: "", email: "",
   warna: "#1f4e5f", font: "tegas", logo: null, latarLogo: "putih",
-  foto: Array(13).fill(null), penting: [], ukuran: "A4", bentuk: "dinding", pasaran: true, cuti: true,
+  foto: Array(13).fill(null), penting: [], ukuran: "A3", bentuk: "dinding", jilid: true, pasaran: true, cuti: true,
 };
 
 export type Sel = {
@@ -108,5 +138,15 @@ export function tinta(hex: string) {
 }
 export const gayaMerek = (k: Kalender) =>
   ({ "--merek": k.warna, "--di-merek": diAtas(k.warna), "--tinta": tinta(k.warna) }) as React.CSSProperties;
+
+/** --u = satuan desain. Lebar desain 297 untuk gantung mendatar, 210 untuk lainnya. */
+export function gayaKertas(k: Kalender) {
+  const [lebar, tinggi] = ukuranKertas(k);
+  const w = k.bentuk === "mendatar" ? 297 : 210;
+  const mm = lebar / w;
+  return {
+    ...gayaMerek(k), "--w": w, "--h": tinggi / mm, "--mm": `${mm * 0.9999}mm`, "--jilid": k.jilid ? RUANG_JILID / mm : 0,
+  } as React.CSSProperties;
+}
 
 export const kontak = (k: Kalender) => [k.alamat, k.telepon, k.web, k.email].map((s) => s.trim()).filter(Boolean);

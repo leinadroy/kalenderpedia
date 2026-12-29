@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BULAN, KOSONG, type Kalender } from "@/lib/kalender";
+import { BENTUK, type Bentuk, BULAN, KOSONG, type Kalender, lengkapi, namaUkuran, type Ukuran } from "@/lib/kalender";
 import { bacaFoto, bacaLogo } from "@/lib/gambar";
 import { PerluKunci, type Terbit, terbitkanKalender } from "@/lib/terbit";
 import { ambilDraf, simpanDraf } from "@/lib/draf";
@@ -28,7 +28,7 @@ export function Editor() {
 
   useEffect(() => {
     ambilDraf<Draf>()
-      .then((d) => { if (d) { setK({ ...KOSONG, ...d.k }); setPalet(d.palet); setTerbit(d.terbit); } })
+      .then((d) => { if (d) { setK(lengkapi(d.k)); setPalet(d.palet); setTerbit(d.terbit); } })
       .catch(() => {})
       .finally(() => setSiap(true));
   }, []);
@@ -205,19 +205,21 @@ export function Editor() {
           </section>
 
           <section>
-            <h2>Format</h2>
+            <h2>Jenis kalender</h2>
             <div className="dua">
-              <label className="kolom">Bentuk
-                <select value={k.bentuk} onChange={(e) => ubah({ bentuk: e.target.value as Kalender["bentuk"] })}>
-                  <option value="dinding">Tegak</option><option value="meja">Mendatar</option>
+              <label className="kolom">Jenis
+                <select value={k.bentuk} onChange={(e) => { const b = e.target.value as Bentuk; ubah({ bentuk: b, ukuran: BENTUK[b].ukuran[0] }); }}>
+                  {Object.entries(BENTUK).map(([n, b]) => <option key={n} value={n}>{b.nama}</option>)}
                 </select>
               </label>
               <label className="kolom">Ukuran
-                <select value={k.ukuran} onChange={(e) => ubah({ ukuran: e.target.value as Kalender["ukuran"] })}>
-                  <option>A4</option><option>A3</option>
+                <select value={k.ukuran} onChange={(e) => ubah({ ukuran: e.target.value as Ukuran })}>
+                  {BENTUK[k.bentuk].ukuran.map((u) => <option key={u} value={u}>{namaUkuran(k.bentuk, u)}</option>)}
                 </select>
               </label>
             </div>
+            <label className="centang"><input type="checkbox" checked={k.jilid} onChange={(e) => ubah({ jilid: e.target.checked })} />Sisakan ruang spiral atau klem di atas</label>
+            {k.jilid && <p>Lubang spiral di pratinjau hanya penanda dan tidak ikut tercetak.</p>}
             <label className="centang"><input type="checkbox" checked={k.pasaran} onChange={(e) => ubah({ pasaran: e.target.checked })} />Tampilkan pasaran Jawa</label>
             <label className="centang"><input type="checkbox" checked={k.cuti} onChange={(e) => ubah({ cuti: e.target.checked })} />Tampilkan cuti bersama</label>
             <div><button className="tbl" onClick={baru}>Mulai kalender baru</button></div>
@@ -235,7 +237,7 @@ export function Editor() {
           </div>
         </footer>
       </div>
-      <main className={`lembar ${k.bentuk === "meja" ? "lebar" : ""}`}>
+      <main className={`lembar ${k.bentuk !== "dinding" ? "lebar" : ""}`}>
         {LABEL.map((l, i) => <Halaman key={l} k={k} i={i} id={`hal-${i}`} />)}
       </main>
     </div>

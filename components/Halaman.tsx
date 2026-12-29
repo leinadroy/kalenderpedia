@@ -1,4 +1,4 @@
-import { BULAN, HARI, type Kalender, gayaMerek, kontak, ringkas, susunBulan } from "@/lib/kalender";
+import { BULAN, HARI, type Kalender, gayaKertas, kontak, ringkas, susunBulan } from "@/lib/kalender";
 
 function Gambar({ k, i }: { k: Kalender; i: number }) {
   const f = k.foto[i];
@@ -18,15 +18,15 @@ function Gambar({ k, i }: { k: Kalender; i: number }) {
   );
 }
 
-/** Satu lembar cetak. i = 0 sampul, 1-12 bulan. Semua ukuran memakai satuan --u (1/210 lebar A4). */
+/** Satu lembar cetak. i = 0 sampul, 1-12 bulan. Semua ukuran memakai satuan --u (lihat gayaKertas). */
 export function Halaman({ k, i, id }: { k: Kalender; i: number; id?: string }) {
   const nama = k.perusahaan.trim() || "Nama Perusahaan";
   const info = kontak(k);
-  const kelas = `kertas ${k.bentuk} ${k.ukuran} f-${k.font}`;
+  const kelas = `kertas ${k.bentuk} ${k.bentuk === "dinding" ? "" : "lanskap"} ${k.jilid ? "jilid" : ""} f-${k.font}`;
 
   if (i === 0)
     return (
-      <div id={id} className={kelas} style={gayaMerek(k)}>
+      <div id={id} className={kelas} style={gayaKertas(k)}>
         <article className="hl sampul" aria-label="Sampul">
           <Gambar k={k} i={0} />
           <div className="hl-judul">
@@ -43,7 +43,7 @@ export function Halaman({ k, i, id }: { k: Kalender; i: number; id?: string }) {
 
   const { sel, catatan } = susunBulan(k, i - 1);
   return (
-    <div id={id} className={kelas} style={gayaMerek(k)}>
+    <div id={id} className={kelas} style={gayaKertas(k)}>
       <article className="hl" aria-label={`${BULAN[i - 1]} ${k.tahun}`}>
         <Gambar k={k} i={i} />
         <div className="hl-isi">

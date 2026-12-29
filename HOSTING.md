@@ -41,7 +41,7 @@ Buka situsnya, isi kalender, lalu klik **Terbitkan online**. Editor akan meminta
 
 ## Memperbarui aplikasi
 
-Jalankan `npm run paket` lagi, unggah, dan extract menimpa file lama. `konfigurasi.php`, `data/`, dan database tidak tertimpa.
+Jalankan `npm run paket` lagi, unggah, extract menimpa file lama, lalu hapus zip-nya. `konfigurasi.php`, `data/`, dan database tidak tertimpa.
 
 ## Cadangan
 
@@ -58,4 +58,5 @@ Cadangkan dua-duanya secara rutin:
 | "Penerbitan belum aktif" | `kunci` belum diisi atau kurang dari 16 karakter |
 | "Server gagal menyimpan" | Folder situs bisa ditulis (755) dan kuota belum penuh; detail ada di error log |
 | Link `/k/...` tidak ditemukan | `.htaccess` ikut terunggah |
+| Halaman polos, tombol mati, atau situs tidak bisa dibuka dari satu jaringan saja | Firewall hosting mungkin memblokir IP Anda. Coba dari jaringan lain, lalu minta penyedia hosting membuka blokirnya |
 | Error 500 di semua halaman | Hapus baris `Options -Indexes` di `.htaccess`; sebagian hosting melarangnya |

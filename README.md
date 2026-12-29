@@ -8,7 +8,8 @@ Pembuat kalender perusahaan. Logo, warna, foto, dan kontak perusahaan dijadikan 
 - **Foto per bulan:** satu foto sampul dan 12 foto bulanan, bisa diunggah sekaligus dan diatur posisinya. Ada peringatan untuk foto beresolusi rendah.
 - **Tanggal penting:** hari jadi atau acara perusahaan ditandai dengan warna mereka.
 - **Kalender online:** tiap kalender punya halaman sendiri di `/k/<nama-perusahaan>-2027`, nyaman dibuka di HP.
-- **Cetak / PDF:** A4 atau A3, tegak atau mendatar, 13 halaman.
+- **Jenis kalender:** gantung tegak (A3, A4, 32 × 48 cm), gantung mendatar (A3, A4), dan meja (A5, A4), dengan ruang 12 mm untuk spiral atau klem di sisi atas.
+- **Cetak / PDF:** 13 halaman dengan ukuran kertas sesuai jenis kalendernya.
 - **Kalender Indonesia 2027:** libur nasional, cuti bersama, dan pasaran Jawa.
 
 ## Teknologi
@@ -43,7 +44,7 @@ Di Windows dengan XAMPP, langkah 1 dan 2 bisa diganti dengan `npm run db` di ter
 
 1. Isi identitas perusahaan dan unggah logo.
 2. Unggah foto. Klik kotak bulan untuk mengganti atau menggeser foto.
-3. Tambahkan tanggal penting dan pilih bentuk serta ukuran kertas.
+3. Tambahkan tanggal penting dan pilih jenis kalender serta ukuran kertas.
 4. Klik **Terbitkan online** untuk mendapat link, atau **Cetak / PDF** lalu pilih "Simpan sebagai PDF".
 
 Draf tersimpan otomatis di browser. Kalender yang sudah terbit hanya bisa diperbarui dari browser yang menerbitkannya.

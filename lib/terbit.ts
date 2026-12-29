@@ -1,5 +1,5 @@
 import { keBlob } from "./gambar";
-import type { Kalender } from "./kalender";
+import { type Kalender, lengkapi } from "./kalender";
 
 export type Terbit = { slug: string; token: string };
 export class PerluKunci extends Error {}
@@ -54,8 +54,9 @@ export async function ambilKalender(slug: string): Promise<{ ringan: Kalender; p
   if (!r.ok) throw new Error();
   const { versi, data } = (await r.json()) as { versi: string; data: Kalender };
   const url = (f: string) => `/api/foto.php?${new URLSearchParams({ slug, file: f, v: versi })}`;
+  // Kalender lama belum punya pilihan ruang jilid
   const buat = (akhiran: string): Kalender => ({
-    ...data,
+    ...lengkapi({ ...data, jilid: data.jilid === true }),
     logo: data.logo && url("logo.png"),
     foto: data.foto.map((f, i) => f && { ...f, src: url(`${i}${akhiran}.jpg`) }),
   });

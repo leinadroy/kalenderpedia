@@ -186,6 +186,8 @@ function rapikan(array $m, array $ada): array
         }
     }
     $warna = $m['warna'] ?? '';
+    $ukuran = ['dinding' => ['A3', 'A4', '32x48'], 'mendatar' => ['A3', 'A4'], 'meja' => ['A5', 'A4']];
+    $bentuk = pilihan($m['bentuk'] ?? '', array_keys($ukuran));
     return [
         'tahun' => TAHUN,
         'perusahaan' => teks($m['perusahaan'] ?? '', 60),
@@ -200,8 +202,9 @@ function rapikan(array $m, array $ada): array
         'latarLogo' => pilihan($m['latarLogo'] ?? '', ['putih', 'warna']),
         'foto' => $foto,
         'penting' => $penting,
-        'ukuran' => pilihan($m['ukuran'] ?? '', ['A4', 'A3']),
-        'bentuk' => pilihan($m['bentuk'] ?? '', ['dinding', 'meja']),
+        'ukuran' => pilihan($m['ukuran'] ?? '', $ukuran[$bentuk]),
+        'bentuk' => $bentuk,
+        'jilid' => ($m['jilid'] ?? false) === true,
         'pasaran' => ($m['pasaran'] ?? true) !== false,
         'cuti' => ($m['cuti'] ?? true) !== false,
     ];
