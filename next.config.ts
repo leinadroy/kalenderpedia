@@ -10,4 +10,5 @@ export default (fase: string): NextConfig =>
           { source: "/k/:slug", destination: "/lihat" },
         ],
       }
-    : { output: "export" };
+    : // Tiap halaman jadi folder dengan index.html, supaya /buat terbuka di hosting tanpa aturan tambahan
+      { output: "export", trailingSlash: true };

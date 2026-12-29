@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (!$isi) {
         tolak(404, 'Kalender tidak ditemukan.');
     }
-    jawab(200, ['slug' => $slug, 'versi' => $isi['versi'], 'data' => $isi['data']]);
+    jawab(200, ['slug' => $isi['slug'], 'versi' => $isi['versi'], 'data' => $isi['data']]);
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     tolak(405, 'Metode tidak didukung.');
@@ -152,7 +152,7 @@ function periksa_token(array $b): ?string
     if (!hash_equals($isi['token_hash'], hash('sha256', $token))) {
         tolak(403, 'Kalender ini tidak bisa diubah dari browser ini.');
     }
-    return $slug;
+    return $isi['slug'];
 }
 
 function teks($v, int $maks): string
@@ -215,46 +215,75 @@ function terbitkan(string $dir, array $data, array $b): array
     $lama = periksa_token($b);
     $versi = bin2hex(random_bytes(5));
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-
-    if ($lama !== null) {
-        // Foto baru masuk folder versi sendiri; yang lama dihapus setelah database berhasil diubah
-        $versiLama = baca_kalender($lama)['versi'];
-        $tujuan = pindahkan_foto($dir, $lama, $versi);
-        try {
-            db()->prepare('UPDATE kalender SET perusahaan = ?, tahun = ?, versi = ?, data = ?, diubah = NOW() WHERE slug = ?')
-                ->execute([$data['perusahaan'], TAHUN, $versi, $json, $lama]);
-        } catch (Throwable $e) {
-            hapus_folder($tujuan);
-            throw $e;
-        }
-        hapus_folder(DIR_FOTO . "/$lama/$versiLama");
-        return ['slug' => $lama, 'token' => $b['token']];
-    }
-
     $dasar = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($data['perusahaan'])), '-');
     $dasar = ($dasar === '' ? 'kalender' : $dasar) . '-' . TAHUN;
-    $token = bin2hex(random_bytes(24));
-    $slug = $dasar;
-    $q = db()->prepare('INSERT INTO kalender (slug, perusahaan, tahun, versi, token_hash, data) VALUES (?, ?, ?, ?, ?, ?)');
-    for ($coba = 0; ; $coba++) {
-        try {
-            $q->execute([$slug, $data['perusahaan'], TAHUN, $versi, hash('sha256', $token), $json]);
-            break;
-        } catch (PDOException $e) {
-            // 1062 = slug sudah dipakai perusahaan lain dengan nama sama
-            if (($e->errorInfo[1] ?? 0) !== 1062 || $coba >= 5) {
-                throw $e;
-            }
-            $slug = $dasar . '-' . bin2hex(random_bytes(3));
-        }
-    }
+    $token = $lama !== null ? $b['token'] : bin2hex(random_bytes(24));
+    $versiLama = $lama !== null ? baca_kalender($lama)['versi'] : null;
+    $tujuan = null;
+
+    db()->beginTransaction();
     try {
-        pindahkan_foto($dir, $slug, $versi);
+        if ($lama === null) {
+            $q = db()->prepare('INSERT INTO kalender (slug, perusahaan, tahun, versi, token_hash, data) VALUES (?, ?, ?, ?, ?, ?)');
+            $slug = simpan_di_slug($dasar, null, function (string $s) use ($q, $data, $versi, $token, $json): void {
+                $q->execute([$s, $data['perusahaan'], TAHUN, $versi, hash('sha256', $token), $json]);
+            });
+        } else {
+            $q = db()->prepare('UPDATE kalender SET slug = ?, perusahaan = ?, tahun = ?, versi = ?, data = ?, diubah = NOW() WHERE slug = ?');
+            $simpan = function (string $s) use ($q, $data, $versi, $json, $lama): void {
+                $q->execute([$s, $data['perusahaan'], TAHUN, $versi, $json, $lama]);
+            };
+            if (preg_match('/^' . preg_quote($dasar, '/') . '(-[0-9a-f]{6})?$/D', $lama)) {
+                $simpan($slug = $lama); // namanya tidak berubah, jadi link-nya juga tetap
+            } else {
+                $slug = simpan_di_slug($dasar, $lama, $simpan);
+                db()->prepare('DELETE FROM alamat_lama WHERE slug = ?')->execute([$slug]);
+                db()->prepare('UPDATE alamat_lama SET kini = ? WHERE kini = ?')->execute([$slug, $lama]);
+                db()->prepare('INSERT INTO alamat_lama (slug, kini) VALUES (?, ?)')->execute([$lama, $slug]);
+            }
+        }
+        $tujuan = pindahkan_foto($dir, $slug, $versi);
+        db()->commit();
     } catch (Throwable $e) {
-        db()->prepare('DELETE FROM kalender WHERE slug = ?')->execute([$slug]);
+        if (db()->inTransaction()) {
+            db()->rollBack();
+        }
+        if ($tujuan !== null) {
+            hapus_folder($tujuan);
+        }
         throw $e;
     }
+    // Foto versi lama baru dihapus setelah database berhasil diubah
+    if ($lama !== null) {
+        hapus_folder(DIR_FOTO . "/$lama/$versiLama");
+        if ($slug !== $lama) {
+            @rmdir(DIR_FOTO . "/$lama");
+        }
+    }
     return ['slug' => $slug, 'token' => $token];
+}
+
+/** Simpan di $dasar, atau di $dasar-<acak> kalau alamat itu dipakai (atau pernah dipakai) kalender lain */
+function simpan_di_slug(string $dasar, ?string $milik, callable $simpan): string
+{
+    $q = db()->prepare('SELECT kini FROM alamat_lama WHERE slug = ?');
+    $slug = $dasar;
+    for ($coba = 0; $coba < 6; $coba++) {
+        $q->execute([$slug]);
+        $kini = $q->fetchColumn();
+        if ($kini === false || $kini === $milik) {
+            try {
+                $simpan($slug);
+                return $slug;
+            } catch (PDOException $e) {
+                if (($e->errorInfo[1] ?? 0) !== 1062) { // 1062 = alamat sudah dipakai
+                    throw $e;
+                }
+            }
+        }
+        $slug = $dasar . '-' . bin2hex(random_bytes(3));
+    }
+    throw new RuntimeException('Tidak menemukan alamat yang kosong');
 }
 
 function pindahkan_foto(string $dir, string $slug, string $versi): string

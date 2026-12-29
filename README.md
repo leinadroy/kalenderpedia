@@ -4,6 +4,7 @@ Pembuat kalender perusahaan. Logo, warna, foto, dan kontak perusahaan dijadikan 
 
 ## Fitur
 
+- **Halaman depan:** pengunjung bisa langsung mencoba nama, warna, dan logo perusahaannya, lalu melanjutkannya di editor.
 - **Identitas perusahaan:** logo, nama, slogan, kontak, dan tiga gaya huruf. Warna tema diambil otomatis dari logo dan bisa diganti.
 - **Foto per bulan:** satu foto sampul dan 12 foto bulanan, bisa diunggah sekaligus dan diatur posisinya. Ada peringatan untuk foto beresolusi rendah.
 - **Tanggal penting:** hari jadi atau acara perusahaan ditandai dengan warna mereka.
@@ -29,7 +30,7 @@ npm install
 npm run dev
 ```
 
-Buka http://localhost:3000.
+Buka http://localhost:3000. Halaman depan ada di `/`, editor di `/buat`.
 
 Di Windows dengan XAMPP, langkah 1 dan 2 bisa diganti dengan `npm run db` di terminal terpisah. Perintah itu menjalankan MySQL khusus project di port 3399 dan membuat `php/konfigurasi.php` otomatis.
 
@@ -47,7 +48,7 @@ Di Windows dengan XAMPP, langkah 1 dan 2 bisa diganti dengan `npm run db` di ter
 3. Tambahkan tanggal penting dan pilih jenis kalender serta ukuran kertas.
 4. Klik **Terbitkan online** untuk mendapat link, atau **Cetak / PDF** lalu pilih "Simpan sebagai PDF".
 
-Draf tersimpan otomatis di browser. Kalender yang sudah terbit hanya bisa diperbarui dari browser yang menerbitkannya.
+Draf tersimpan otomatis di browser. Kalender yang sudah terbit hanya bisa diperbarui dari browser yang menerbitkannya. Kalau nama perusahaan diganti, link ikut nama baru dan link lama diarahkan ke sana. Untuk klien lain, pakai **Mulai kalender baru**, bukan mengganti nama.
 
 ## Hosting
 
@@ -76,12 +77,15 @@ Tabel dibuat otomatis saat kalender pertama diterbitkan. Panduan lengkap, cara m
 
 ```
 app/                  Halaman dan CSS
+  buat/               Halaman editor
   lihat/              Halaman kalender online (dibuka lewat /k/<slug>)
+  beranda.css         Desain halaman depan
   halaman.css         Desain lembar cetak
-components/           Editor, lembar cetak, dan tampilan online
+components/           Halaman depan, editor, lembar cetak, dan tampilan online
 lib/libur.ts          Data libur
 lib/kalender.ts       Susunan bulan, pasaran, dan warna
 lib/terbit.ts         Mengirim kalender ke server
+public/contoh/        Ilustrasi contoh di halaman depan
 php/                  API, halaman /k, dan pengaturan server
 scripts/              Server pengembangan, MySQL lokal, dan pembuat paket
 ```

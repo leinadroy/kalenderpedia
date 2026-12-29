@@ -3,13 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { BENTUK, type Bentuk, BULAN, KOSONG, type Kalender, lengkapi, namaUkuran, type Ukuran } from "@/lib/kalender";
 import { bacaFoto, bacaLogo } from "@/lib/gambar";
 import { PerluKunci, type Terbit, terbitkanKalender } from "@/lib/terbit";
-import { ambilDraf, simpanDraf } from "@/lib/draf";
+import { ambilDraf, type Draf, PALET, simpanDraf } from "@/lib/draf";
 import { Halaman } from "./Halaman";
 import { AturKertas } from "./AturKertas";
 
-type Draf = { k: Kalender; palet: string[]; terbit: Terbit | null };
 const LABEL = ["Sampul", ...BULAN];
-const PALET = ["#1f4e5f", "#8f1d2c", "#1d5c3a", "#e0a100"];
 
 export function Editor() {
   const [k, setK] = useState<Kalender>(KOSONG);
@@ -91,8 +89,11 @@ export function Editor() {
     setPesan(null);
     setSibuk("Menerbitkan kalender");
     try {
-      setTerbit(await terbitkanKalender(k, terbit, kunci, (p) => setSibuk(`Mengunggah foto ${p}%`)));
-      setPesan({ teks: "Kalender online sudah diperbarui." });
+      const baru = await terbitkanKalender(k, terbit, kunci, (p) => setSibuk(`Mengunggah foto ${p}%`));
+      setTerbit(baru);
+      setPesan({ teks: terbit && terbit.slug !== baru.slug
+        ? "Kalender online sudah diperbarui dan link-nya memakai nama baru. Link lama otomatis diarahkan ke sini."
+        : "Kalender online sudah diperbarui." });
     } catch (e) {
       if (e instanceof PerluKunci) setPerluKunci(true);
       gagal(e);
@@ -123,7 +124,7 @@ export function Editor() {
       <AturKertas k={k} />
       <div className="panel tanpa-cetak">
         <header>
-          <h1>KalenderPedia</h1>
+          <h1><a href="/">KalenderPedia</a></h1>
           <p>Kalender {k.tahun} dengan identitas perusahaan</p>
         </header>
         <div className="isian">

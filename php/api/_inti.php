@@ -106,23 +106,35 @@ function siapkan_tabel(): void
         dibuat TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         diubah DATETIME NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // Alamat sebelum nama perusahaan diganti, supaya link yang sudah dibagikan tetap jalan
+    db()->exec("CREATE TABLE IF NOT EXISTS alamat_lama (
+        slug VARCHAR(90) NOT NULL PRIMARY KEY,
+        kini VARCHAR(90) NOT NULL,
+        KEY kini (kini)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 
+/** Isi `slug` pada hasil adalah alamat terbaru, bisa berbeda dari yang diminta */
 function baca_kalender(string $slug): ?array
 {
     if (!preg_match(POLA_SLUG, $slug)) {
         return null;
     }
     try {
-        $q = db()->prepare('SELECT versi, token_hash, data FROM kalender WHERE slug = ?');
+        $q = db()->prepare('SELECT slug, versi, token_hash, data FROM kalender WHERE slug = ?');
         $q->execute([$slug]);
+        $b = $q->fetch();
+        if (!$b) {
+            $q = db()->prepare('SELECT k.slug, k.versi, k.token_hash, k.data FROM alamat_lama a JOIN kalender k ON k.slug = a.kini WHERE a.slug = ?');
+            $q->execute([$slug]);
+            $b = $q->fetch();
+        }
     } catch (PDOException $e) {
         if ($e->getCode() === '42S02') {
             return null; // tabel belum dibuat: belum ada kalender yang terbit
         }
         throw $e;
     }
-    $b = $q->fetch();
     if (!$b) {
         return null;
     }

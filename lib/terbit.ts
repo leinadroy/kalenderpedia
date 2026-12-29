@@ -48,11 +48,12 @@ export async function terbitkanKalender(k: Kalender, terbit: Terbit | null, kunc
 }
 
 /** `ringan` memakai foto 1600 px untuk layar, `penuh` untuk cetak. null = tidak ditemukan */
-export async function ambilKalender(slug: string): Promise<{ ringan: Kalender; penuh: Kalender } | null> {
-  const r = await fetch(`${API}?slug=${encodeURIComponent(slug)}`);
+export async function ambilKalender(diminta: string): Promise<{ slug: string; ringan: Kalender; penuh: Kalender } | null> {
+  const r = await fetch(`${API}?slug=${encodeURIComponent(diminta)}`);
   if (r.status === 404) return null;
   if (!r.ok) throw new Error();
-  const { versi, data } = (await r.json()) as { versi: string; data: Kalender };
+  // slug berbeda dari yang diminta kalau nama perusahaan sudah diganti
+  const { slug, versi, data } = (await r.json()) as { slug: string; versi: string; data: Kalender };
   const url = (f: string) => `/api/foto.php?${new URLSearchParams({ slug, file: f, v: versi })}`;
   // Kalender lama belum punya pilihan ruang jilid
   const buat = (akhiran: string): Kalender => ({
@@ -60,5 +61,5 @@ export async function ambilKalender(slug: string): Promise<{ ringan: Kalender; p
     logo: data.logo && url("logo.png"),
     foto: data.foto.map((f, i) => f && { ...f, src: url(`${i}${akhiran}.jpg`) }),
   });
-  return { ringan: buat("-web"), penuh: buat("") };
+  return { slug, ringan: buat("-web"), penuh: buat("") };
 }

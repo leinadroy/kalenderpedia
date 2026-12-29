@@ -13,7 +13,7 @@ ErrorDocument 404 /404.html
 
   # Sebagian server LiteSpeed mengabaikan FilesMatch, jadi file pengaturan ditutup di sini
   RewriteRule ^(data(/.*)?|konfigurasi[^/]*|api/_inti\.php|.*\.zip)$ - [F,L]
-  RewriteRule ^k/([a-z0-9-]+)/?$ k.php?slug=$1 [L]
+  RewriteRule ^k/([a-z0-9-]+)/?$ k.php?slug=$1 [L,QSA]
 </IfModule>
 
 # Halaman selalu diperiksa ulang supaya pembaruan langsung terlihat

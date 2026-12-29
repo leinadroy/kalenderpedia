@@ -37,7 +37,7 @@ File `.htaccess` harus ikut ada di folder itu. Kalau tidak terlihat, aktifkan **
 
 ## 5. Coba
 
-Buka situsnya, isi kalender, lalu klik **Terbitkan online**. Editor akan meminta kunci penerbit. Buka link hasilnya dari HP untuk memastikan.
+Buka situsnya, klik **Buka editor**, isi kalender, lalu klik **Terbitkan online**. Editor akan meminta kunci penerbit. Buka link hasilnya dari HP untuk memastikan.
 
 ## Memperbarui aplikasi
 

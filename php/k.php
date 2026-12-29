@@ -1,5 +1,5 @@
 <?php
-// Halaman /k/<slug>: lihat.html dengan judul dan pratinjau link milik perusahaan.
+// Halaman /k/<slug>: lihat/index.html dengan judul dan pratinjau link milik perusahaan.
 declare(strict_types=1);
 require __DIR__ . '/api/_inti.php';
 
@@ -19,6 +19,11 @@ if (!$isi) {
     exit;
 }
 header('Cache-Control: no-cache');
+if ($isi['slug'] !== $slug) {
+    // Nama perusahaan sudah diganti: arahkan link lama ke alamat barunya
+    header("Location: /k/{$isi['slug']}" . (($_GET['cetak'] ?? '') === '1' ? '?cetak=1' : ''), true, 302);
+    exit;
+}
 
 $k = $isi['data'];
 $e = function (string $s): string {
@@ -43,7 +48,7 @@ if ($gambar && preg_match('/^[a-z0-9.-]+(:\d+)?$/iD', $host)) {
     $aman = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
     $meta .= '<meta property="og:image" content="' . $e(($aman ? 'https' : 'http') . "://$host" . url_foto($slug, $gambar, $isi['versi'])) . '"/>';
 }
-$html = (string) preg_replace('~<meta name="description"[^>]*>~', '', (string) file_get_contents(__DIR__ . '/lihat.html'), 1);
+$html = (string) preg_replace('~<meta name="description"[^>]*>~', '', (string) file_get_contents(__DIR__ . '/lihat/index.html'), 1);
 echo preg_replace_callback('~<title>.*?</title>~s', function () use ($meta): string {
     return $meta;
 }, $html, 1);

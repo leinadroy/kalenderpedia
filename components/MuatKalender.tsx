@@ -14,6 +14,7 @@ export function MuatKalender() {
     ambilKalender(slug)
       .then((h) => {
         if (!h) return setPesan("Kalender tidak ditemukan. Periksa lagi link-nya.");
+        if (h.slug !== slug) history.replaceState(null, "", `/k/${h.slug}${location.search}`);
         document.title = `Kalender ${h.ringan.tahun} ${h.ringan.perusahaan}`;
         setHasil(h);
       })
@@ -21,5 +22,5 @@ export function MuatKalender() {
   }, []);
 
   if (!hasil) return <p className="memuat" role="status">{pesan}</p>;
-  return <KalenderOnline {...hasil} cetakAwal={new URLSearchParams(location.search).get("cetak") === "1"} />;
+  return <KalenderOnline ringan={hasil.ringan} penuh={hasil.penuh} cetakAwal={new URLSearchParams(location.search).get("cetak") === "1"} />;
 }
