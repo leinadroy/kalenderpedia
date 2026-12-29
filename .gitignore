@@ -7,3 +7,4 @@ data/
 .env*
 php/konfigurasi.php
 kalenderpedia-hosting.zip
+.mysql-lokal/

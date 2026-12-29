@@ -30,9 +30,12 @@ npm run dev
 
 Buka http://localhost:3000.
 
+Di Windows dengan XAMPP, langkah 1 dan 2 bisa diganti dengan `npm run db` di terminal terpisah. Perintah itu menjalankan MySQL khusus project di port 3399 dan membuat `php/konfigurasi.php` otomatis.
+
 | Perintah | Kegunaan |
 | --- | --- |
 | `npm run dev` | Server pengembangan (Next.js dan PHP) |
+| `npm run db` | MySQL lokal dari XAMPP |
 | `npm run paket` | Membuat `kalenderpedia-hosting.zip` untuk hosting |
 | `npm run typecheck` | Memeriksa tipe TypeScript |
 
