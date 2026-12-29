@@ -8,10 +8,18 @@ Pembuat kalender perusahaan. Logo, warna, foto, dan kontak perusahaan dijadikan 
 - **Identitas perusahaan:** logo, nama, slogan, kontak, dan tiga gaya huruf. Warna tema diambil otomatis dari logo dan bisa diganti.
 - **Foto per bulan:** satu foto sampul dan 12 foto bulanan, bisa diunggah sekaligus dan diatur posisinya. Ada peringatan untuk foto beresolusi rendah.
 - **Tanggal penting:** hari jadi atau acara perusahaan ditandai dengan warna mereka.
-- **Kalender online:** tiap kalender punya halaman sendiri di `/k/<nama-perusahaan>-2027`, nyaman dibuka di HP.
+- **Kalender online:** tiap kalender punya halaman sendiri di `/k/<nama-perusahaan>-2027`, nyaman dibuka di HP. Kalau nama perusahaan diganti, link ikut nama baru dan link lama otomatis diarahkan.
 - **Jenis kalender:** gantung tegak (A3, A4, 32 × 48 cm), gantung mendatar (A3, A4), dan meja (A5, A4), dengan ruang 12 mm untuk spiral atau klem di sisi atas.
 - **Cetak / PDF:** 13 halaman dengan ukuran kertas sesuai jenis kalendernya.
 - **Kalender Indonesia 2027:** libur nasional, cuti bersama, dan pasaran Jawa.
+
+## Halaman
+
+| Alamat | Isi |
+| --- | --- |
+| `/` | Halaman depan |
+| `/buat` | Editor kalender |
+| `/k/<slug>` | Kalender online milik satu perusahaan |
 
 ## Teknologi
 
@@ -48,7 +56,9 @@ Di Windows dengan XAMPP, langkah 1 dan 2 bisa diganti dengan `npm run db` di ter
 3. Tambahkan tanggal penting dan pilih jenis kalender serta ukuran kertas.
 4. Klik **Terbitkan online** untuk mendapat link, atau **Cetak / PDF** lalu pilih "Simpan sebagai PDF".
 
-Draf tersimpan otomatis di browser. Kalender yang sudah terbit hanya bisa diperbarui dari browser yang menerbitkannya. Kalau nama perusahaan diganti, link ikut nama baru dan link lama diarahkan ke sana. Untuk klien lain, pakai **Mulai kalender baru**, bukan mengganti nama.
+Draf tersimpan otomatis di browser. Kalender yang sudah terbit hanya bisa diperbarui dari browser yang menerbitkannya.
+
+Untuk klien lain, pakai **Mulai kalender baru**. Kalau hanya nama perusahaannya yang diganti, kalender klien sebelumnya akan tertimpa.
 
 ## Hosting
 
@@ -65,7 +75,7 @@ Bisa dipasang di shared hosting dengan PHP dan MySQL. Hosting tidak perlu menduk
 | `db_host`, `db_port` | Biasanya `localhost` dan `3306` |
 | `db_nama`, `db_pengguna`, `db_sandi` | Data MySQL, lengkap dengan awalan akun cPanel |
 
-Tabel dibuat otomatis saat kalender pertama diterbitkan. Panduan lengkap, cara memperbarui, dan solusi error ada di [HOSTING.md](HOSTING.md).
+Tabel `kalender` dan `alamat_lama` (link sebelum ganti nama) dibuat otomatis saat menerbitkan kalender. Untuk memperbarui situs, unggah dan extract zip baru menimpa file lama; push ke GitHub tidak mengubah hosting. Panduan lengkap, cara memperbarui, dan solusi error ada di [HOSTING.md](HOSTING.md).
 
 ### Keamanan dan cadangan
 
