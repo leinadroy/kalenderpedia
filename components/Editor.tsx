@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { BULAN, KOSONG, type Kalender } from "@/lib/kalender";
-import { bacaFoto, bacaLogo, keBlob } from "@/lib/gambar";
+import { bacaFoto, bacaLogo } from "@/lib/gambar";
+import { PerluKunci, type Terbit, terbitkanKalender } from "@/lib/terbit";
 import { ambilDraf, simpanDraf } from "@/lib/draf";
 import { Halaman } from "./Halaman";
 import { AturKertas } from "./AturKertas";
 
-type Terbit = { slug: string; token: string };
 type Draf = { k: Kalender; palet: string[]; terbit: Terbit | null };
 const LABEL = ["Sampul", ...BULAN];
 const PALET = ["#1f4e5f", "#8f1d2c", "#1d5c3a", "#e0a100"];
@@ -91,21 +91,12 @@ export function Editor() {
     setPesan(null);
     setSibuk("Menerbitkan kalender");
     try {
-      const form = new FormData();
-      if (k.logo) form.set("logo.png", await keBlob(k.logo));
-      for (const [i, f] of k.foto.entries()) if (f) {
-        form.set(`${i}.jpg`, await keBlob(f.src));
-        form.set(`${i}-web.jpg`, await keBlob(f.src, 1600));
-      }
-      form.set("data", JSON.stringify({ ...k, logo: null, foto: k.foto.map((f) => f && { src: "", x: f.x, y: f.y }) }));
-      if (terbit) { form.set("slug", terbit.slug); form.set("token", terbit.token); }
-      const r = await fetch("/api/kalender", { method: "POST", body: form, headers: { "x-kunci": encodeURIComponent(kunci) } });
-      const j = await r.json().catch(() => ({ pesan: "Server tidak merespons dengan benar." }));
-      if (r.status === 401) setPerluKunci(true);
-      if (!r.ok) throw new Error(j.pesan);
-      setTerbit(j);
+      setTerbit(await terbitkanKalender(k, terbit, kunci, (p) => setSibuk(`Mengunggah foto ${p}%`)));
       setPesan({ teks: "Kalender online sudah diperbarui." });
-    } catch (e) { gagal(e); } finally { setSibuk(""); }
+    } catch (e) {
+      if (e instanceof PerluKunci) setPerluKunci(true);
+      gagal(e);
+    } finally { setSibuk(""); }
   }
 
   function cetak() {

@@ -8,7 +8,6 @@ const klasik = Newsreader({ subsets: ["latin"], variable: "--f-klasik" });
 const ramah = Nunito({ subsets: ["latin"], variable: "--f-ramah" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: "KalenderPedia",
   description: "Buat kalender perusahaan dari foto dan identitas Anda sendiri.",
 };

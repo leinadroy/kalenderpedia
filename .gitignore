@@ -1,8 +1,9 @@
 node_modules/
 .next/
 out/
-.env*
-!.env.example
 *.tsbuildinfo
 next-env.d.ts
 data/
+.env*
+php/konfigurasi.php
+kalenderpedia-hosting.zip

@@ -11,9 +11,17 @@ Pembuat kalender perusahaan. Logo, warna, foto, dan kontak perusahaan dijadikan 
 - **Cetak / PDF:** A4 atau A3, tegak atau mendatar, 13 halaman.
 - **Kalender Indonesia 2027:** libur nasional, cuti bersama, dan pasaran Jawa.
 
+## Teknologi
+
+Tampilan dibuat dengan Next.js dan TypeScript, lalu diekspor menjadi file statis. Servernya PHP dengan MySQL, jadi bisa dipasang di shared hosting biasa. Data kalender disimpan di MySQL, foto dan logo disimpan sebagai file di `data/`.
+
 ## Menjalankan di komputer sendiri
 
-Butuh Node.js 20.9 atau lebih baru.
+Butuh Node.js 20.12 atau lebih baru, PHP 7.4 atau lebih baru dengan `pdo_mysql`, dan MySQL atau MariaDB (misalnya dari XAMPP).
+
+1. Buat database kosong.
+2. Salin `php/konfigurasi.contoh.php` menjadi `php/konfigurasi.php` dan isi data MySQL. `kunci` boleh kosong untuk pengembangan lokal.
+3. Jalankan:
 
 ```bash
 npm install
@@ -24,9 +32,8 @@ Buka http://localhost:3000.
 
 | Perintah | Kegunaan |
 | --- | --- |
-| `npm run dev` | Server pengembangan |
-| `npm run build` | Build produksi |
-| `npm start` | Menjalankan hasil build |
+| `npm run dev` | Server pengembangan (Next.js dan PHP) |
+| `npm run paket` | Membuat `kalenderpedia-hosting.zip` untuk hosting |
 | `npm run typecheck` | Memeriksa tipe TypeScript |
 
 ## Cara pakai
@@ -40,27 +47,20 @@ Draf tersimpan otomatis di browser. Kalender yang sudah terbit hanya bisa diperb
 
 ## Hosting
 
-Salin `.env.example` menjadi `.env.local`, lalu isi:
-
-| Variabel | Keterangan |
-| --- | --- |
-| `KALENDERPEDIA_KUNCI` | Kunci untuk menerbitkan kalender. Wajib di produksi; tanpa ini penerbitan ditolak. |
-| `SITE_URL` | Alamat situs, dipakai untuk gambar pratinjau saat link dibagikan. |
-
-Kalender yang terbit disimpan sebagai file di folder `data/`, jadi server harus punya penyimpanan tetap, misalnya VPS. Hosting serverless seperti Vercel tidak cocok tanpa mengganti `lib/simpanan.ts` ke penyimpanan objek. Folder `data/` tidak ikut ke git, jadi cadangkan secara terpisah.
+Panduan memasang di shared hosting (cPanel) ada di [HOSTING.md](HOSTING.md).
 
 ## Struktur
 
 ```
-app/                  Halaman, API, dan CSS
-  k/[slug]/           Halaman kalender online
-  api/kalender/       Menerbitkan dan memperbarui kalender
-  api/foto/           Menyajikan foto dan logo
+app/                  Halaman dan CSS
+  lihat/              Halaman kalender online (dibuka lewat /k/<slug>)
   halaman.css         Desain lembar cetak
 components/           Editor, lembar cetak, dan tampilan online
 lib/libur.ts          Data libur
 lib/kalender.ts       Susunan bulan, pasaran, dan warna
-lib/simpanan.ts       Penyimpanan di server
+lib/terbit.ts         Mengirim kalender ke server
+php/                  API, halaman /k, dan pengaturan server
+scripts/              Server pengembangan dan pembuat paket
 ```
 
 ## Data libur

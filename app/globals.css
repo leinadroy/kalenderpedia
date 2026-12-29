@@ -100,3 +100,4 @@ button { cursor: pointer; }
   .on-sel { min-height: 54px; }
 }
 @media print { .online { display: none; } .cetak { display: block; } .editor, .lembar { display: block; padding: 0; } }
+.memuat { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
